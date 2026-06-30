@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Gym</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #f8f9fb; color: #1a1d23;
+    padding: 24px 20px 60px; max-width: 820px;
+    margin: 0 auto; line-height: 1.6;
+  }
+
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; gap: 12px; }
+  .title    { font-size: 22px; font-weight: 700; color: #111; }
+  .subtitle { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+  .btn-ghost {
+    flex-shrink: 0; padding: 7px 14px; font-size: 13px; font-weight: 500;
+    background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
+    cursor: pointer; color: #374151; transition: all 0.15s;
+  }
+  .btn-ghost:hover { background: #f3f4f6; }
+
+  .progress-wrap { margin: 14px 0 24px; }
+  .progress-bar  { background: #e5e7eb; border-radius: 4px; height: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 4px; transition: width 0.35s ease; }
+  .progress-label { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+
+  .section {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .tag {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 3px 9px; border-radius: 20px;
+  }
+  .tag-review    { background: #ede9fe; color: #5b21b6; }
+  .tag-concept   { background: #d1fae5; color: #065f46; }
+  .tag-pattern   { background: #fff7ed; color: #9a3412; }
+  .tag-challenge { background: #fce7f3; color: #9d174d; }
+
+  .section-title   { font-size: 17px; font-weight: 600; color: #111; }
+  .section-eyebrow { font-size: 12px; color: #9ca3af; margin-bottom: 16px; }
+
+  .primer-box {
+    background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px;
+    color: #3730a3; line-height: 1.6;
+  }
+  .primer-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #6366f1; margin-bottom: 4px;
+  }
+
+  .why-box {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: #166534;
+    margin-bottom: 14px; line-height: 1.6;
+  }
+  .why-box strong { font-weight: 600; }
+
+  .explain-text { font-size: 14px; color: #374151; line-height: 1.7; margin-bottom: 14px; }
+
+  .senior-lens {
+    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+    padding: 12px 16px; font-size: 13.5px; color: #92400e;
+    margin-bottom: 16px; line-height: 1.6;
+  }
+  .senior-lens strong { font-weight: 600; }
+
+  .failure-prompt {
+    font-size: 12.5px; color: #78350f; background: #fff7ed;
+    border: 1px solid #fde68a; border-radius: 6px;
+    padding: 7px 12px; margin-bottom: 8px;
+  }
+  .failure-prompt strong { font-weight: 600; }
+
+  .quick-ref {
+    border: 1px solid #fed7aa; border-radius: 8px;
+    background: #fff7ed; margin-bottom: 12px; overflow: hidden;
+  }
+  .quick-ref-toggle {
+    padding: 10px 14px; cursor: pointer; font-size: 13px;
+    font-weight: 600; color: #9a3412; list-style: none; user-select: none;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .quick-ref-toggle::-webkit-details-marker { display: none; }
+  .quick-ref-arrow { font-size: 10px; transition: transform 0.2s; display: inline-block; }
+  details[open] .quick-ref-arrow { transform: rotate(90deg); }
+  .quick-ref-body {
+    padding: 12px 14px 14px; border-top: 1px solid #fed7aa;
+    font-size: 13.5px; color: #78350f; line-height: 1.65;
+  }
+  .quick-ref-body p { margin-bottom: 8px; }
+  .quick-ref-body p:last-child { margin-bottom: 0; }
+  .quick-ref-body strong { font-weight: 600; }
+
+  .week-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa;
+    border-radius: 20px; padding: 3px 10px; margin-bottom: 12px;
+  }
+
+  /* Read-only code blocks */
+  .code-block {
+    background: #1e1e2e; color: #cdd6f4; border-radius: 8px;
+    padding: 16px 18px; font-family: 'Menlo','Monaco','Courier New',monospace;
+    font-size: 13px; line-height: 1.7; overflow-x: auto;
+    white-space: pre; margin-bottom: 16px;
+  }
+
+  .question {
+    font-size: 14px; font-weight: 500; color: #374151;
+    background: #f9fafb; border-left: 3px solid #6366f1;
+    padding: 10px 14px; border-radius: 0 6px 6px 0; margin-bottom: 14px;
+  }
+  .question ol { margin-left: 18px; margin-top: 4px; }
+  .question ol li { margin-bottom: 3px; }
+
+  .scenario-box {
+    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 14px; font-size: 14px;
+    color: #374151; line-height: 1.65;
+  }
+
+  /* Prose answer textarea */
+  .answer-box {
+    width: 100%; min-height: 110px; padding: 12px 14px;
+    font-family: inherit; font-size: 14px; color: #1a1d23;
+    background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
+    resize: vertical; line-height: 1.6;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .answer-box:focus {
+    outline: none; border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+  .answer-box::placeholder { color: #9ca3af; }
+
+  /* Code editor */
+  .editor-wrap {
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid #313244; margin-bottom: 16px;
+  }
+  .editor-wrap:focus-within { border-color: #db2777; box-shadow: 0 0 0 3px rgba(219,39,119,0.12); }
+
+  .editor-header {
+    background: #181825; padding: 7px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #313244;
+  }
+  .editor-lang  { font-family: monospace; font-size: 12px; color: #cba6f7; font-weight: 600; letter-spacing: 0.03em; }
+  .editor-count { font-family: monospace; font-size: 11px; color: #4a4f69; }
+
+  .editor-body  { display: flex; background: #1e1e2e; min-height: 200px; }
+
+  .editor-gutter {
+    background: #181825; padding: 14px 10px 14px 8px;
+    font-family: 'Menlo','Monaco','Courier New',monospace;
+    font-size: 13px; line-height: 1.7; color: #3d405b;
+    text-align: right; min-width: 42px; user-select: none;
+    white-space: pre; border-right: 1px solid #2a2a3a;
+    overflow: hidden; flex-shrink: 0;
+  }
+
+  .editor-ta {
+    flex: 1; background: transparent; border: none; outline: none;
+    padding: 14px 16px;
+    font-family: 'Menlo','Monaco','Courier New',monospace;
+    font-size: 13px; line-height: 1.7; color: #cdd6f4;
+    resize: vertical; min-height: 200px; tab-size: 2;
+    caret-color: #cba6f7; white-space: pre;
+    overflow-wrap: normal; overflow-x: auto;
+  }
+  .editor-ta::placeholder { color: #3d405b; font-style: italic; }
+
+  /* Submit */
+  .submit-area {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 20px 24px; display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .submit-info { font-size: 13px; color: #6b7280; line-height: 1.5; }
+  .submit-info strong { color: #374151; }
+  .steps { margin-top: 5px; font-size: 12px; }
+  .steps span { display: inline-block; margin-right: 10px; }
+
+  .copy-btn {
+    flex-shrink: 0; padding: 10px 20px; font-size: 14px; font-weight: 600;
+    background: #6366f1; color: #fff; border: none; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; transition: background 0.15s;
+  }
+  .copy-btn:hover  { background: #4f46e5; }
+  .copy-btn.copied { background: #059669; }
+
+  @media (max-width: 600px) {
+    .submit-area { flex-direction: column; align-items: stretch; }
+    .copy-btn { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">🏋️ Code Gym</div>
+    <div class="subtitle" id="gym-date"></div>
+  </div>
+  <button class="btn-ghost" onclick="nextSet()">↺ Different set</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progress-label">0 of 4 answered</div>
+</div>
+
+<div id="content"></div>
+
+<div class="submit-area">
+  <div class="submit-info">
+    <strong>Submit for review</strong>
+    <div class="steps">
+      <span>1. Click "Copy Answers"</span>
+      <span>2. Paste into chat</span>
+      <span>3. Claude reviews everything</span>
+    </div>
+  </div>
+  <button class="copy-btn" id="copy-btn" onclick="copyAnswers()">Copy Answers</button>
+</div>
+
+<script>
+// ─── Code Review ──────────────────────────────────────────────────────────────
+const CODE_REVIEW = [
+  {
+    focus: "N+1 Queries",
+    primer: "An N+1 query happens when you load a list of records (1 query), then load an association on each record individually in Ruby — firing N more queries. A page rendering 25 orders can easily fire 76+ queries this way. Rails' includes, preload, and joins are the fixes. The Bullet gem catches N+1s automatically in development. The mechanism: each time you call .user or .line_items inside a Ruby loop, ActiveRecord fires a brand new SELECT — there is no batching. It's one SQL round-trip per iteration regardless of how many records you're looping over.",
+    snippet:
+`class OrdersController < ApplicationController
+  def index
+    @orders = Order
+      .where(user: current_user)
+      .where(status: :pending)
+      .order(created_at: :desc)
+      .page(params[:page])
+
+    @summaries = @orders.map do |order|
+      {
+        id:         order.id,
+        total:      order.line_items.sum { |li| li.price * li.quantity },
+        item_count: order.line_items.count,
+        customer:   order.user.email
+      }
+    end
+  end
+end`,
+    question: "How many database queries does this fire for a page of 25 orders? Name the exact problem and write the corrected version."
+  },
+  {
+    focus: "Job Idempotency",
+    primer: "An idempotent operation produces the same result whether it runs once or ten times. Sidekiq guarantees at-least-once delivery — jobs WILL be retried on crashes or failures. If your job isn't idempotent, retries send duplicate emails, create extra records, or double-charge customers. The standard fix: check whether the work is already done at the very top of the job, before any side effects. The mechanism: when perform raises an unhandled exception, Sidekiq re-queues the job payload and calls perform again from line 1 — it does not resume where it left off. Every single line in the method runs again from scratch on every retry.",
+    snippet:
+`class SyncUserDataJob < ApplicationJob
+  queue_as :default
+  retry_on StandardError, wait: 5.minutes, attempts: 3
+
+  def perform(user_id)
+    user = User.find(user_id)
+    data = ExternalApi.fetch_user(user.external_id)
+
+    user.update!(
+      name:      data[:name],
+      plan:      data[:plan],
+      synced_at: Time.current
+    )
+
+    UserMailer.sync_complete(user).deliver_now
+  end
+end`,
+    question: "What happens to the email on retry 2 and 3? Rewrite the job to be safe to run multiple times without side effects compounding."
+  },
+  {
+    focus: "Race Conditions",
+    primer: "A race condition happens when two concurrent requests read the same data at the same moment and each decides to act on it — before the other's write is visible. Two users both read 'stock = 1', both pass the check, both decrement, stock goes to -1. The fix is a database-level lock (SELECT FOR UPDATE) that forces requests to take turns at the row level. The mechanism: both requests run in separate database connections simultaneously. Each reads the same row independently, each passes the stock check, and each writes a decrement. The second connection's write has no idea the first connection's write happened — they never communicate unless you explicitly lock the row.",
+    snippet:
+`class Product < ApplicationRecord
+  def purchase!(quantity:, user:)
+    raise InsufficientStock if stock_count < quantity
+
+    ActiveRecord::Base.transaction do
+      decrement!(:stock_count, quantity)
+      orders.create!(user: user, quantity: quantity, price: price)
+    end
+  end
+end`,
+    question: "Two concurrent requests hit this for the last item in stock. Walk through exactly what can go wrong, then write the fixed version using the appropriate database-level mechanism."
+  },
+  {
+    focus: "Index-Unfriendly Queries (Full Table Scan)",
+    primer: "A database index lets Postgres find rows without scanning the whole table — like a book's index vs. reading every page. Indexes work by matching from the left of a value. A leading wildcard (%term) forces a sequential scan because the index can't skip ahead. This is fine with 10k rows but catastrophic with 5M. The mechanism: Postgres builds an index by storing sorted column values so it can binary-search for a prefix match. A leading wildcard means 'match any characters before this string' — since any row could potentially match, Postgres cannot use the sort order to skip ahead and falls back to reading every row in the table sequentially.",
+    snippet:
+`class User < ApplicationRecord
+  def self.search(query)
+    where('email LIKE ? OR username LIKE ?',
+          "%#{query}%", "%#{query}%")
+  end
+end`,
+    question: "This uses parameterized queries so SQL injection is already prevented. But there's a serious production performance problem. What is it, when does it surface, and what are your options for addressing it?"
+  },
+  {
+    focus: "External API Calls Inside Database Transactions",
+    primer: "A database transaction rolls back only database writes — it cannot undo an external API call (Stripe, SendGrid, Twilio). If a Stripe charge succeeds but something after it fails and the transaction rolls back, you've taken money but have no order in the database. The pattern: save your record first, then call the external API, then update state based on the result. The mechanism: ActiveRecord::Base.transaction wraps your SQL in BEGIN/COMMIT and can issue ROLLBACK to undo all the SQL if something raises. But Stripe is a separate system over HTTP — when your transaction rolls back, Stripe already processed the charge and has no idea your local transaction failed. There is no rollback hook.",
+    snippet:
+`class CreateOrder
+  def call
+    order = Order.new(user: @user, status: :pending)
+
+    ActiveRecord::Base.transaction do
+      @cart.items.each do |item|
+        order.line_items.build(product: item.product,
+          quantity: item.quantity, price: item.product.price)
+      end
+      order.save!
+      charge_customer(order)   # Stripe API call — inside the transaction
+      @cart.clear!
+    end
+  end
+
+  private
+
+  def charge_customer(order)
+    Stripe::Charge.create(
+      amount:   order.total_cents,
+      currency: 'usd',
+      customer: @user.stripe_customer_id
+    )
+  end
+end`,
+    question: "Describe the specific failure scenario where the customer gets charged but ends up with no order record. How would you restructure this to prevent it?"
+  },
+  {
+    focus: "SQL Aggregation (One Query vs Three)",
+    primer: "Calling .sum, .count, and .average separately fires a separate SELECT for each one. SQL can compute all three in a single query using aggregate functions: SELECT SUM(col), COUNT(*), AVG(col). In Rails, passing a raw SQL string to .pluck returns one row with all the values — one database round-trip instead of three. The mechanism: each ActiveRecord aggregation method opens its own round-trip to the database — connect, send query, wait, receive result. SQL aggregate functions like SUM(), COUNT(), and AVG() are computed by the database engine in a single pass over the matching rows, returning one result row with all three values at once.",
+    snippet:
+`class ReportGenerator
+  def call
+    orders = Order.where(created_at: @start_date..@end_date)
+
+    {
+      total_revenue: orders.sum(:total_cents) / 100.0,
+      order_count:   orders.count,
+      avg_order:     orders.average(:total_cents).to_f / 100.0
+    }
+  end
+end`,
+    question: "This fires three separate queries. Rewrite call to hit the database exactly once using a raw SQL aggregate string in .pluck, and return the same hash."
+  },
+  {
+    focus: "Callbacks and throw(:abort)",
+    primer: "A before_destroy callback runs just before Rails deletes a record. throw(:abort) inside a callback cancels the operation entirely — destroy returns false and the record is not deleted. This lets you intercept a destroy and redirect it (e.g. soft-delete instead). If the callback raises an exception instead, behavior is different: the exception propagates up rather than being caught quietly. The mechanism: throw(:abort) is a Ruby flow-control signal, not an exception. Rails wraps the callback chain in a catch(:abort) block — when it catches the signal, it halts the chain and returns false to the caller. An exception is not caught by that block, so it travels up the call stack past destroy and lands in your controller or job unless you rescue it explicitly.",
+    snippet:
+`module Archivable
+  extend ActiveSupport::Concern
+
+  included do
+    scope :active,   -> { where(archived_at: nil) }
+    scope :archived, -> { where.not(archived_at: nil) }
+    before_destroy :archive_instead
+  end
+
+  def archive!
+    update!(archived_at: Time.current)
+  end
+
+  private
+
+  def archive_instead
+    archive!
+    throw(:abort)
+  end
+end`,
+    question: "Trace exactly what happens when you call record.destroy on a model including Archivable. What does destroy return? What happens if archive! raises a validation error inside the callback?"
+  },
+  {
+    focus: "Insecure Direct Object Reference (IDOR)",
+    primer: "IDOR is one of the most common Rails security vulnerabilities. It happens when you load a resource by ID from the URL without verifying the current user is allowed to access it. Any logged-in user can change the ID in the request and see or modify someone else's data. The fix: always scope the find through the current user's association — never use a global Model.find on sensitive resources. The mechanism: Invoice.find(id) generates SELECT * FROM invoices WHERE id = ? — ActiveRecord has no idea who the current user is and returns any matching row. current_user.invoices.find(id) generates SELECT * FROM invoices WHERE id = ? AND user_id = ? — the database itself enforces ownership, and raises ActiveRecord::RecordNotFound (rendered as 404) when the IDs don't match.",
+    snippet:
+`class InvoicesController < ApplicationController
+  before_action :authenticate_user!
+
+  def show
+    @invoice = Invoice.find(params[:id])
+    render json: @invoice
+  end
+end`,
+    question: "Describe the attack: what does a malicious user do, what do they get, and what HTTP response do they currently receive? Write the fixed version and explain why it returns 404 rather than 403 when the ID doesn't belong to them."
+  }
+];
+
+// ─── Senior Concepts ──────────────────────────────────────────────────────────
+const SENIOR_CONCEPTS = [
+  {
+    name: "N+1 Queries",
+    why: "N+1 is the most common Rails performance killer in production. A page that loads fine with 10 records times out with 1,000. Seniors catch N+1s before they ship; mid-levels find them in PagerDuty alerts.",
+    explanation: "An N+1 happens when you load a collection (1 query), then load an association on each record in Ruby (N queries). Rails gives you three tools: includes loads associations in 1–2 separate queries and is the default choice. preload always uses 2 separate SELECTs, never a JOIN — useful for predictable query count. joins uses 1 SQL JOIN query — best when you also need to filter on the association. The Bullet gem detects N+1s automatically in development.",
+    example:
+`# BAD — 1 query for orders + 1 per order for its user = N+1
+orders = Order.where(status: :paid)
+orders.each { |o| puts o.user.email }
+
+# GOOD — 2 queries total
+orders = Order.where(status: :paid).includes(:user)
+orders.each { |o| puts o.user.email }
+
+# GOOD — 1 query with SQL JOIN (use when filtering on the association)
+orders = Order.joins(:user).where(users: { plan: :pro })
+
+# Nested associations
+orders = Order.includes(line_items: :product)`,
+    senior_lens: "Seniors check query logs before every PR that renders a list. They also know that chaining .where() after .includes() on an association's table causes Rails to silently switch from 2 separate SELECTs to a LEFT OUTER JOIN — which can change the result set in subtle ways.",
+    question: "Given Order.includes(:user, line_items: :product) — how many queries does Rails fire? What changes if you chain .where(line_items: { quantity: 1 }) onto that?"
+  },
+  {
+    name: "Optimistic vs Pessimistic Locking",
+    why: "Race conditions cause silent data corruption — money debited twice, inventory going negative, edits overwriting each other. Seniors know which locking strategy to reach for. Mid-levels often don't realize the problem exists until a customer reports it.",
+    explanation: "Pessimistic locking (SELECT FOR UPDATE) blocks other database transactions from reading the row until yours commits. Safe, but requests queue up under contention. In Rails: Product.lock.find(id) or product.with_lock { ... } inside a transaction. Optimistic locking lets everyone read freely, then detects conflicts at save time using a lock_version column Rails manages automatically. If two processes save the same record, the second raises ActiveRecord::StaleObjectError. Use pessimistic when conflicts are frequent or costly (inventory, money). Use optimistic when conflicts are rare (user editing their own profile).",
+    example:
+`# Pessimistic — locks the row for the duration of the transaction
+Product.transaction do
+  product = Product.lock.find(id)     # SELECT ... FOR UPDATE
+  raise InsufficientStock if product.stock_count < qty
+  product.decrement!(:stock_count, qty)
+end
+
+# with_lock is a convenience wrapper — combines lock + transaction
+product.with_lock do
+  raise InsufficientStock if product.stock_count < qty
+  product.decrement!(:stock_count, qty)
+end
+
+# Optimistic — add lock_version:integer to your migration
+product_a = Product.find(1)   # lock_version: 0
+product_b = Product.find(1)   # lock_version: 0
+
+product_a.update!(name: 'Widget A')   # succeeds, lock_version → 1
+product_b.update!(name: 'Widget B')   # raises ActiveRecord::StaleObjectError`,
+    senior_lens: "Seniors ask: how often do conflicts happen here, and what does a collision cost? High-traffic + high-stakes (checkout, money) = pessimistic. Rare conflicts + easy retry (settings form) = optimistic. Neither = silent data corruption.",
+    question: "You're building a seat reservation system. Two users try to reserve the last seat simultaneously. Which approach would you use and why? What does the user experience look like for the losing request?"
+  },
+  {
+    name: "Job Idempotency",
+    why: "Sidekiq guarantees at-least-once delivery — your job WILL be retried on crashes, network blips, or deployment restarts. If it's not idempotent, retries send duplicate emails, create extra records, or charge customers twice. Seniors design for retries from line one.",
+    explanation: "An idempotent operation produces the same result whether it runs once or ten times. For background jobs: check whether work is already done before doing it; use upsert or find_or_create_by instead of create; deliver emails with deliver_now inside jobs so failures raise (and retry) rather than silently spawning a second mail job. The idempotency guard should be the very first thing in the job — before any side effects.",
+    example:
+`# BAD — sends duplicate emails on every retry
+class SendWelcomeEmailJob < ApplicationJob
+  def perform(user_id)
+    user = User.find(user_id)
+    UserMailer.welcome(user).deliver_now
+    user.update!(welcome_sent: true)
+  end
+end
+
+# GOOD — guard at the top, before any side effects
+class SendWelcomeEmailJob < ApplicationJob
+  def perform(user_id)
+    user = User.find(user_id)
+    return if user.welcome_sent?    # safe to call 10 times
+
+    UserMailer.welcome(user).deliver_now
+    user.update!(welcome_sent: true)
+  end
+end
+
+# GOOD — upsert is inherently idempotent
+class SyncProductJob < ApplicationJob
+  def perform(external_id, data)
+    Product.upsert(
+      { external_id: external_id, name: data[:name], price: data[:price] },
+      unique_by: :external_id   # INSERT ... ON CONFLICT DO UPDATE
+    )
+  end
+end`,
+    senior_lens: "Before writing any job, seniors ask: what happens if this runs twice? The guard must come first — any side effect before it will still duplicate on retry.",
+    question: "A job charges a card, creates an Invoice record, and sends a receipt email. Sketch how you'd make each of those three steps independently retry-safe."
+  },
+  {
+    name: "Database Index Strategy",
+    why: "Missing indexes are responsible for a huge share of production slowdowns. A query taking 2ms on 10k rows can take 30 seconds on 5M rows without one. Seniors add indexes when writing migrations. Mid-levels add them after the slowdown alert fires.",
+    explanation: "An index is a B-tree structure that lets Postgres find rows without scanning every row. Single-column indexes help simple lookups. Composite indexes (multiple columns) help queries filtering on several columns — column order matters, most selective column first. Run EXPLAIN ANALYZE in the Postgres console to see whether a query is doing an Index Scan (fast) or a Seq Scan (slow on large tables). Note: Rails does not automatically add indexes on foreign keys — you must add them yourself.",
+    example:
+`# Foreign keys — always add manually (Rails doesn't)
+add_index :orders, :user_id
+
+# Columns you frequently filter or sort on
+add_index :orders, :status
+add_index :orders, :created_at
+
+# Composite — for queries filtering on BOTH columns
+# WHERE user_id = ? AND status = ?
+add_index :orders, [:user_id, :status]
+
+# Unique constraint is also an index
+add_index :users, :email, unique: true
+
+# Check if your query uses an index:
+# ActiveRecord::Base.connection.execute(
+#   "EXPLAIN ANALYZE " + Order.where(user_id: 1, status: 'pending').to_sql
+# ).to_a
+# Look for: "Index Scan" (good) vs "Seq Scan" (bad on large tables)`,
+    senior_lens: "An index on [:user_id, :status] satisfies queries filtering on user_id alone (leftmost prefix rule) but NOT queries filtering on status alone. Column order in composite indexes is not arbitrary — it matters for which queries the index can serve.",
+    question: "You have: Order.where(user_id: id, status: 'pending').order(created_at: :desc). Design the optimal index. Does column order matter here, and why?"
+  },
+  {
+    name: "Authorization vs Authentication",
+    why: "Confusing authentication (who you are) with authorization (what you're allowed to do) causes some of the most damaging Rails bugs. Forgetting authorization means any logged-in user can access anyone else's data by changing an ID in the URL.",
+    explanation: "Authentication is Devise's job — it establishes current_user. Authorization is yours. The most common mistake: loading resources with a global find (Invoice.find(id)) rather than scoping through the current user (current_user.invoices.find(id)). This is called IDOR — Insecure Direct Object Reference. The correct response when a user tries to access a resource that isn't theirs is 404, not 403. A 403 reveals the resource exists, which is itself an information leak. For complex role-based rules, Pundit is the standard library.",
+    example:
+`# VULNERABLE — any logged-in user can view any invoice
+def show
+  @invoice = Invoice.find(params[:id])
+end
+
+# SAFE — scoped; raises RecordNotFound (404) if not theirs
+def show
+  @invoice = current_user.invoices.find(params[:id])
+end
+
+# Multi-role scenario — use Pundit
+class InvoicesController < ApplicationController
+  def show
+    @invoice = Invoice.find(params[:id])
+    authorize @invoice   # raises Pundit::NotAuthorizedError if denied
+  end
+end
+
+class InvoicePolicy < ApplicationPolicy
+  def show?
+    record.user_id == user.id || user.admin?
+  end
+end`,
+    senior_lens: "Seniors scope every resource find through the current user's association, or use a policy library consistently — never a mix. They return 404 (not 403) for unauthorized access to hide whether the resource exists.",
+    question: "In your own words: what's the difference between Devise and Pundit? Describe a bug introduced by having authentication but no authorization."
+  },
+  {
+    name: "ActiveRecord Callbacks: When to Avoid Them",
+    why: "Callbacks create invisible side effects. An after_create in a model can send an email, fire a Sidekiq job, or call an external API — and callers have no idea. This makes models painful to test, breaks seeds and imports, and creates hard-to-trace bugs in production.",
+    explanation: "The rule: use callbacks only to maintain internal model state (normalizing a field, setting a default value). Move side effects — emails, jobs, webhooks, creating other records — into service objects that explicitly orchestrate them. This way you can create records in tests, seeds, and imports without triggering production side effects.",
+    example:
+`# FRAGILE — hidden side effects break tests, seeds, and data imports
+class User < ApplicationRecord
+  after_create :send_welcome_email
+  after_create :create_free_trial
+  after_create :notify_slack
+  private
+  def send_welcome_email = UserMailer.welcome(self).deliver_later
+  def create_free_trial  = Trial.create!(user: self, ends_at: 30.days.from_now)
+  def notify_slack       = SlackNotifier.user_joined(self)
+end
+
+# BETTER — explicit orchestration, invisible nowhere
+class RegisterUser
+  def call(params)
+    user = User.create!(params)
+    UserMailer.welcome(user).deliver_later
+    Trial.create!(user: user, ends_at: 30.days.from_now)
+    SlackNotifier.user_joined(user)
+    user
+  end
+end
+
+# FINE — purely internal, no external dependencies
+class User < ApplicationRecord
+  before_save :normalize_email
+  private
+  def normalize_email = self.email = email.downcase.strip
+end`,
+    senior_lens: "Rule of thumb: if removing a callback would surprise a caller, it belongs in a service object. If it only affects the model's own state, a callback is fine.",
+    question: "You need to write an audit log entry every time any model in the app is updated. Putting a callback in each model is tedious. Describe two alternative approaches and the tradeoffs of each."
+  },
+  {
+    name: "The Law of Demeter (Tell, Don't Ask)",
+    why: "Long method chains (order.user.address.city) tightly couple objects that shouldn't know about each other. When internals change, the breakage spreads. In large codebases, a single field rename can break dozens of files because chains were used instead of delegation.",
+    explanation: "The Law of Demeter: an object should only talk to its immediate neighbors, not reach through them. In Ruby, a chain of dots is the red flag. 'Tell, don't ask' is the related principle: instead of asking an object for its data and acting on it externally, tell the object what you want done and let it act on its own data. Rails' delegate macro creates pass-through methods so callers don't need to traverse chains.",
+    example:
+`# BAD — order reaches through user → address → city
+class Order
+  def shipping_label
+    "#{user.address.city}, #{user.address.zip}"
+  end
+end
+
+# GOOD — delegate: order tells user what it needs
+class Order < ApplicationRecord
+  belongs_to :user
+  delegate :shipping_city, :shipping_zip, to: :user
+end
+
+class User < ApplicationRecord
+  def shipping_city = address&.city
+  def shipping_zip  = address&.zip
+end
+
+# Rails delegate macro gives you shorthand methods:
+class Order < ApplicationRecord
+  belongs_to :user
+  delegate :email, :name, to: :user, prefix: true
+  # Generates: order.user_email, order.user_name
+end`,
+    senior_lens: "Long chains are also fragile to nil — any nil in the middle raises NoMethodError. delegate and &. are both tools here. Seniors add delegate methods when they notice a chain forming, before it spreads.",
+    question: "Refactor this line to follow the Law of Demeter: user.account.billing.credit_card.last_four. What delegate methods would you add, and to which classes?"
+  },
+  {
+    name: "Observability: Logging and Instrumentation",
+    why: "Code that works locally but fails silently in production is the most expensive kind of bug. Seniors add observability as they write code, not after an incident. The goal: answer 'what exactly happened at 3am?' from logs alone.",
+    explanation: "Good observability in Rails means structured logging (log key=value pairs so logs are searchable), tracking key business events with enough context to reconstruct what happened, and measuring timing on external calls. Tools like Datadog, New Relic, or the Lograge gem give you this without building it from scratch.",
+    example:
+`# BAD — unstructured, impossible to search across millions of log lines
+Rails.logger.info "Processing order for user #{user.id}"
+
+# GOOD — structured, every field is queryable
+Rails.logger.info(
+  event:        'payment.attempt',
+  order_id:     order.id,
+  user_id:      user.id,
+  amount_cents: order.total_cents
+)
+
+# Log failures with specific error codes
+Rails.logger.error(
+  event:        'payment.failed',
+  order_id:     order.id,
+  error_class:  e.class.name,
+  error_code:   e.code,
+  decline_code: e.decline_code,
+  message:      e.message
+)
+
+# Measure timing on external calls
+started = Time.current
+charge  = Stripe::Charge.create(...)
+Rails.logger.info(
+  event:       'stripe.charge_created',
+  charge_id:   charge.id,
+  duration_ms: ((Time.current - started) * 1000).round
+)`,
+    senior_lens: "Before shipping any feature, seniors ask: if this fails at 3am, can I debug it from logs alone? Log business events and errors at INFO/ERROR. Log internal state at DEBUG. Never log passwords, full card numbers, or unnecessary PII.",
+    question: "You're adding a payment processing feature. List five specific things you'd log — with actual field names — to debug a production payment failure without reproduced steps."
+  }
+];
+
+// ─── Pattern of the Month ────────────────────────────────────────────────────
+// One pattern per calendar month. Each month has 4 weeks of questions that
+// build progressively: foundation → apply → compare → build.
+const MONTHLY_PATTERNS = [
+  // 0: January
+  {
+    month: 'January', name: 'Service Object',
+    tagline: 'A plain Ruby class that encapsulates one business operation',
+    why: "Controllers answer HTTP. Models manage data. When a feature spans multiple steps — create a user, call Stripe, send an email, fire a Sidekiq job — none of those belong in the controller or the model. Service Objects are the standard Rails answer: a plain Ruby class with one job, tested in isolation, called by whatever needs it.",
+    explanation: "A Service Object is a plain Ruby class with an initializer for dependencies and a single public call method where the work happens. No parent class, no database table. The controller instantiates it, calls it, and acts on the result. Common naming convention: verb + noun — RegisterUser, ChargeSubscription, ProcessRefund. A class-level .call shortcut (def self.call(*args) = new(*args).call) lets callers write RegisterUser.call(params) directly. Return the result or false — never raise if the caller needs to handle failure gracefully.",
+    code:
+`class RegisterUser
+  def initialize(params)
+    @params = params
+  end
+
+  def self.call(params)
+    new(params).call
+  end
+
+  def call
+    user = User.new(@params)
+    return false unless user.save
+
+    UserMailer.welcome(user).deliver_later
+    Trial.create!(user: user, ends_at: 30.days.from_now)
+    SlackNotifier.user_joined(user)
+    user
+  end
+end
+
+# Controller stays thin — HTTP concerns only
+class UsersController < ApplicationController
+  def create
+    result = RegisterUser.call(user_params)
+    if result
+      redirect_to dashboard_path, notice: 'Welcome!'
+    else
+      @user = User.new(user_params)
+      render :new
+    end
+  end
+end`,
+    senior_lens: "Seniors ask: what does the caller need to know about failure? If false is enough, return false. If the caller needs to know *why* (validation error vs Stripe error vs Slack timeout), use a result object — OpenStruct or a simple struct — that wraps success, the object, and an error reason. Never rescue everything and return false — you'll lose the reason.",
+    weeks: [
+      { question: "In your own words: what does a Service Object do and why does it exist? What's wrong with putting the RegisterUser logic directly in UsersController#create?" },
+      { question: "You need to add a CancelSubscription feature: mark the subscription cancelled, prorate a refund via Stripe, send a cancellation email, and log an audit event. Sketch the Service Object — class name, initializer arguments, what call does, what it returns. You don't need to write the Stripe code, just the structure." },
+      { question: "When would you NOT extract to a Service Object? Describe two situations where adding one would be over-engineering. What's your rule of thumb for when the overhead pays off?" },
+      { question: "Write a complete ProcessOrderRefund service object. It accepts an order and a refund_reason. It should: verify the order is in :paid status (return false if not), call Stripe::Refund.create(charge_id: order.stripe_charge_id, reason: refund_reason), mark the order as :refunded, and send RefundMailer.confirmation(order). Handle the case where Stripe raises Stripe::CardError." }
+    ]
+  },
+  // 1: February
+  {
+    month: 'February', name: 'Query Object',
+    tagline: 'A plain Ruby class that wraps a database query and returns a relation',
+    why: "Complex queries buried in model scopes make models hard to read and queries hard to compose. A Query Object moves the logic into its own testable class and — crucially — accepts a relation as input so callers can pre-filter before the query runs, without hardcoding assumptions.",
+    explanation: "A Query Object is a plain Ruby class that takes an ActiveRecord relation as input (defaulting to Model.all) and returns a filtered relation from its call method. Because both the input and output are relations, they compose freely — pre-filter before passing the relation in, or chain multiple Query Objects. Because it's a plain class, you can unit-test it with a stub or a real test database, independent of the rest of the app.",
+    code:
+`class ChurningUsersQuery
+  def initialize(relation = User.all)
+    @relation = relation
+  end
+
+  def call
+    @relation
+      .where(plan: :paid)
+      .where('last_active_at < ?', 30.days.ago)
+      .where(churned: false)
+      .order(last_active_at: :asc)
+  end
+end
+
+# Basic usage
+ChurningUsersQuery.new.call
+
+# Composable — EU paid users who are churning
+ChurningUsersQuery.new(User.where(region: 'EU')).call
+
+# The result is a relation — keep chaining
+ChurningUsersQuery.new.call.limit(50).includes(:subscription)
+
+# Compose two Query Objects
+at_risk    = ChurningUsersQuery.new.call
+high_value = HighValueUsersQuery.new(at_risk).call`,
+    senior_lens: "The key insight is the input/output contract: relation in, relation out. This makes composition free. A named scope is fine for a single condition. Reach for a Query Object when the query combines multiple conditions into one named concept, when you need to compose it with other pre-filters, or when you need to test it in isolation.",
+    weeks: [
+      { question: "Why does ChurningUsersQuery accept a relation as an argument instead of calling User.all internally? What breaks if you hardcode User.all? Give a concrete example of how the composable version is used differently." },
+      { question: "A scope is: scope :pending, -> { where(status: :pending) }. Describe a query that belongs in a named scope and a different query that belongs in a Query Object. What's your rule for which to use?" },
+      { question: "User.active.subscribed.created_this_month chains three named scopes. Rewrite it as a single Query Object. Then describe one advantage of the Query Object version and one advantage of the chained scopes version." },
+      { question: "Write OverdueInvoicesQuery. Return Invoice records where: status = 'unpaid', due_date was more than 7 days ago, and the associated user has plan = 'paid'. Accept an optional relation. Use joins to filter on the user's plan in SQL — don't load users into Ruby." }
+    ]
+  },
+  // 2: March
+  {
+    month: 'March', name: 'Form Object',
+    tagline: 'A plain Ruby object that handles form submission across models with its own validation rules',
+    why: "Some forms don't map to a single model — a registration form that creates both a User and a Profile, or an invitation form that validates business rules that don't belong on either model. Stuffing these into accepts_nested_attributes_for or the controller creates hidden complexity. A Form Object owns the validation and persistence in one testable place.",
+    explanation: "A Form Object includes ActiveModel::Model and ActiveModel::Attributes so it behaves like an ActiveRecord model to the view and controller — it has attributes, validations, and errors, and can be passed to form_with. But it has no database table. Its save method implements whatever persistence logic is needed, potentially across multiple models. The controller treats it identically to a model: build, call save, render errors on failure.",
+    code:
+`class TeamInvitationForm
+  include ActiveModel::Model
+  include ActiveModel::Attributes
+
+  attribute :invitee_email,    :string
+  attribute :role,             :string, default: 'member'
+  attribute :team_id,          :integer
+  attribute :personal_message, :string
+
+  validates :invitee_email, presence: true,
+    format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :role, inclusion: { in: %w[admin member viewer] }
+  validates :team_id, presence: true
+
+  def save
+    return false unless valid?
+    team = Team.find(team_id)
+    invitation = team.invitations.create!(email: invitee_email, role: role)
+    InvitationMailer.invite(invitation, personal_message).deliver_later
+    true
+  end
+end
+
+# Controller — identical to a model-backed form
+class InvitationsController < ApplicationController
+  def create
+    @form = TeamInvitationForm.new(invitation_params)
+    if @form.save
+      redirect_to team_path, notice: 'Invitation sent'
+    else
+      render :new
+    end
+  end
+end`,
+    senior_lens: "The power of Form Objects is that validations live where they belong — at the form boundary — not buried in the model where they fire on every create, including seeds and imports. A User model validation that fires on registration params will also fire when you run User.create! in a seed. Form Objects break that coupling.",
+    weeks: [
+      { question: "What does `include ActiveModel::Model` give you in a plain Ruby class? Name three things a Form Object can do that a plain Ruby class can't — and why those things matter to Rails form helpers and controllers." },
+      { question: "A RegistrationForm creates both a User and a UserProfile in one form submission. The form validates that password and password_confirmation match — but this validation doesn't belong on the User model. Sketch the Form Object — attributes, validations, what save does." },
+      { question: "accepts_nested_attributes_for lets you handle nested model forms without a Form Object. What are two situations where a Form Object is clearly better? What's a situation where nested attributes are fine?" },
+      { question: "Write a PasswordResetForm that takes email and new_password. Validates email is present and a user with that email exists. Validates new_password is at least 8 characters. The save method finds the user by email, calls user.update!(password: new_password), and sends PasswordMailer.reset_confirmation(user). Return false if anything fails." }
+    ]
+  },
+  // 3: April
+  {
+    month: 'April', name: 'Decorator / Presenter',
+    tagline: 'Wraps a model to add view-specific behavior without polluting the model itself',
+    why: "Models accumulate view helpers over time — display_name, formatted_price, avatar_url, member_since — and none belong on the model. They're not business logic; they're presentation logic. The Decorator pattern isolates this: wrap the model in a thin class that adds display methods, leaving the model clean.",
+    explanation: "A Decorator wraps another object and transparently forwards method calls it doesn't handle to the wrapped object. In Ruby, inheriting from SimpleDelegator does this automatically — any method not defined on the Decorator is forwarded to the wrapped object. To the view, a decorated user responds to user.email (delegated to User) and user.display_name (defined on the Decorator). The Draper gem provides a more Rails-integrated version of this pattern.",
+    code:
+`class UserDecorator < SimpleDelegator
+  def display_name
+    [first_name, last_name].compact.join(' ').presence || email
+  end
+
+  def member_since
+    created_at.strftime('%B %Y')
+  end
+
+  def avatar_url
+    return super if avatar.attached?
+    hash = Digest::MD5.hexdigest(email.downcase)
+    "https://www.gravatar.com/avatar/#{hash}?d=mp"
+  end
+
+  def role_badge
+    case role
+    when 'admin'  then 'Admin'
+    when 'editor' then 'Editor'
+    else               'Member'
+    end
+  end
+end
+
+# Wrap in the controller, pass to the view
+def show
+  @user = UserDecorator.new(User.find(params[:id]))
+end
+
+# In the view — callers can't tell it's wrapped:
+@user.email          # => delegated to User
+@user.display_name   # => "Hassan McCutchen"
+@user.member_since   # => "October 2023"
+
+# Decorating a collection
+@users = User.all.map { |u| UserDecorator.new(u) }`,
+    senior_lens: "The discipline: nothing in a Decorator touches the database. Every method is pure Ruby — string formatting, conditionals, combining attributes. The moment you add a database call to a Decorator, you've broken the pattern and introduced hidden N+1s in your views.",
+    weeks: [
+      { question: "What does SimpleDelegator do when a method is called on UserDecorator that UserDecorator doesn't define? Why does this matter for how views use the decorated object? What breaks if you add database queries inside a decorator method?" },
+      { question: "You have 6 methods on User that are purely for display: formatted_phone, display_address, status_label, badge_color, truncated_bio, profile_completeness_percent. None touch the database. What should you do with them? Would a Decorator make sense for 2 methods? What about 6?" },
+      { question: "Name three ways to implement display_name in Rails: a method on the User model, a view helper method, or a Decorator method. For each: where does the code live, how does the view call it, and what's the downside?" },
+      { question: "Write an InvoiceDecorator that wraps an Invoice model. Add: formatted_total (converts total_cents to '$12.34'), status_label (returns 'Paid ✓', 'Overdue ⚠', or 'Pending' based on status and due_date), and days_overdue (returns nil if not overdue, otherwise the number of days past due_date). Use SimpleDelegator." }
+    ]
+  },
+  // 4: May
+  {
+    month: 'May', name: 'Null Object',
+    tagline: 'An object that implements the same interface as a real object but returns safe, sensible defaults',
+    why: "nil checks scattered across controllers, views, and models are a sign that the real object's absence hasn't been properly modeled. The Null Object pattern replaces the nil check with an object that responds identically to the real thing but returns safe defaults. Code that works with a real User also works with a GuestUser — without a single nil check.",
+    explanation: "A Null Object implements every public method of the real object but returns safe defaults — empty strings, zeros, empty arrays, false for predicates. The key rule: it must respond to exactly the same methods as the real object. If you call user.cart.count on a real user, you must be able to call it on GuestUser too. The pattern removes a whole category of nil-related bugs by making the nil case explicit and type-safe.",
+    code:
+`class GuestUser
+  def id         = nil
+  def name       = 'Guest'
+  def email      = nil
+  def admin?     = false
+  def signed_in? = false
+  def cart       = GuestCart.new
+  def to_s       = name
+end
+
+class GuestCart
+  def items  = []
+  def count  = 0
+  def total  = Money.zero
+  def empty? = true
+end
+
+# ApplicationController — returns GuestUser instead of nil
+def current_user
+  @current_user ||= User.find_by(id: session[:user_id]) || GuestUser.new
+end
+
+# Always safe — no nil checks needed anywhere:
+current_user.name        # 'Guest' or real name
+current_user.admin?      # always a boolean
+current_user.signed_in?  # false for guests
+current_user.cart.count  # 0 for guests, real count for users
+
+# Without Null Object — nil checks everywhere:
+current_user&.name || 'Guest'
+current_user&.admin? || false
+current_user&.cart&.count || 0`,
+    senior_lens: "The anti-pattern version of this is adding nil? or is_a?(GuestUser) checks to conditionally render things. If you're doing that, you've just named your nil check instead of eliminating it. Test: can you swap the Null Object in anywhere the real object goes, without callers knowing? If not, the interface is incomplete.",
+    weeks: [
+      { question: "What problem does GuestUser solve that nil doesn't? Show code that works with both User and GuestUser without modification — then show what that same code looks like with nil instead." },
+      { question: "An Order belongs_to :coupon, but coupons are optional. Coupon has: code, discount_percent, and applies_to?(product). Half your code is order.coupon&.discount_percent || 0. What does NullCoupon look like? Write it." },
+      { question: "When is safe navigation (&.) the right choice and when is a Null Object better? Give one situation where &. is clearly sufficient and one where a Null Object pays off. What's the signal you've crossed from &. territory into Null Object territory?" },
+      { question: "Write a NullSubscription that implements the same interface as a Subscription model. Subscription has: plan (string), active? (bool), expires_at (date), monthly_price_cents (int), can_access_feature?(feature_name) (bool). NullSubscription should represent a user with no subscription — return the most conservative defaults." }
+    ]
+  },
+  // 5: June
+  {
+    month: 'June', name: 'Policy Object',
+    tagline: 'Encapsulates a single authorization or business rule in a dedicated, testable class',
+    why: "Authorization logic spread across controllers, models, and views is hard to find, hard to test, and hard to audit. A Policy Object gathers all the rules for one action into one class, gives them a name, and makes them independently testable. It also lets you return *why* a request was denied — not just that it was.",
+    explanation: "A Policy Object takes the actor (who's doing something) and the subject (what they're doing it to) and answers allowed?. It's a plain Ruby class — no parent class, no framework dependency. The class knows nothing about HTTP or controllers — it only answers the authorization question. This makes it fast to test and easy to audit. Pundit's policy classes follow this exact structure, which is why your plain Policy Objects can become Pundit policies with almost no changes.",
+    code:
+`class PublishArticlePolicy
+  def initialize(user, article)
+    @user    = user
+    @article = article
+  end
+
+  def allowed?
+    admin? || (editor? && @article.approved?) || author_publishing_own?
+  end
+
+  def denial_reason
+    return 'Article must be approved before publishing' unless @article.approved?
+    return 'You can only publish your own articles'      unless admin? || editor?
+    'Insufficient permissions'
+  end
+
+  private
+
+  def admin?                 = @user.role == 'admin'
+  def editor?                = @user.role == 'editor'
+  def author_publishing_own? = @user.id == @article.author_id && @article.ready_to_publish?
+end
+
+# Controller — single entry point
+policy = PublishArticlePolicy.new(current_user, @article)
+unless policy.allowed?
+  redirect_to @article, alert: policy.denial_reason and return
+end
+
+# Tests are fast and isolated — no HTTP, no controller
+policy = PublishArticlePolicy.new(admin_user, draft_article)
+expect(policy.allowed?).to be(true)`,
+    senior_lens: "Seniors test every policy branch — authorization bugs are security bugs, and a missed branch is a vulnerability. denial_reason matters for admin UIs and APIs where the client needs to explain why — a generic 'Access denied' is useless when debugging permissions on a feature with 5 different roles.",
+    weeks: [
+      { question: "What does a Policy Object accept as input, what does it return, and what is it deliberately NOT responsible for? Why put this in its own class instead of a method on the controller or the Article model?" },
+      { question: "Write a DeleteCommentPolicy. A user can delete a comment if: they wrote it, OR they're an admin, OR they're a moderator AND the comment has been flagged. Add a denial_reason method with specific messages for each denied case." },
+      { question: "How does this plain Policy Object relate to Pundit's policy classes? If you switched to Pundit, what would you gain? What would need to change in your existing Policy Object code?" },
+      { question: "Write a CancelSubscriptionPolicy that takes a user and a subscription. Rules: the user can cancel if (a) they own the subscription, OR (b) they're an admin. They CANNOT cancel if subscription.cancelled? is true. They CANNOT cancel if subscription.refund_pending? is true. Include allowed? and denial_reason." }
+    ]
+  },
+  // 6: July
+  {
+    month: 'July', name: 'Observer / Event Bus',
+    tagline: 'Decouples the thing that causes an action from everything that responds to it',
+    why: "When RegisterUser directly calls the mailer, analytics service, and Slack notifier, adding a fourth side effect means editing RegisterUser — a class that should only know about creating users. An Event Bus inverts this: RegisterUser emits an event, and subscribers react. Adding a new side effect means adding a new subscriber, not modifying the source.",
+    explanation: "The Observer pattern (Pub/Sub) separates publishers (emit events) from subscribers (react to events). The publisher knows nothing about who's listening. Subscribers register their interest and handle events. In Rails this appears as: ActiveSupport::Notifications (built in, used internally by Rails), custom EventBus classes, and gems like Wisper. The pattern pays off when one action triggers many unrelated side effects that change independently.",
+    code:
+`class EventBus
+  @handlers = Hash.new { |h, k| h[k] = [] }
+
+  class << self
+    def on(event, &block)
+      @handlers[event] << block
+    end
+
+    def emit(event, payload = {})
+      @handlers[event].each { |h| h.call(payload) }
+    end
+  end
+end
+
+# config/initializers/events.rb — subscribe once at boot
+EventBus.on(:user_registered) { |p| WelcomeMailer.send(p[:user]).deliver_later }
+EventBus.on(:user_registered) { |p| Analytics.track('signup', p[:user].id) }
+EventBus.on(:user_registered) { |p| SlackBot.notify('#growth', p[:user].email) }
+
+# RegisterUser emits — knows nothing about mail, analytics, or Slack
+class RegisterUser
+  def call(params)
+    user = User.create!(params)
+    EventBus.emit(:user_registered, user: user)
+    user
+  end
+end
+
+# Rails' built-in version — ActiveSupport::Notifications
+ActiveSupport::Notifications.subscribe('user.registered') do |_name, _start, _finish, _id, payload|
+  Analytics.track('signup', payload[:user_id])
+end
+ActiveSupport::Notifications.instrument('user.registered', user_id: user.id)`,
+    senior_lens: "The tradeoff the pattern hides: when something goes wrong, the code path is implicit. If the analytics handler raises, the Slack handler may or may not have run. Observers are ideal for fire-and-forget side effects (logging, analytics, notifications). They're bad for transactional behavior — if you need all-or-nothing guarantees, keep calls explicit so you can wrap them in a transaction.",
+    weeks: [
+      { question: "RegisterUser calls EventBus.emit and knows nothing about who's listening. What does this give you that calling WelcomeMailer directly from RegisterUser doesn't? What's the cost — what becomes harder?" },
+      { question: "You're adding analytics tracking to 12 different user actions (sign up, upgrade plan, cancel, publish post, etc.). Should you use an Event Bus for this? What's the alternative? Argue for one approach." },
+      { question: "For a user registration that needs to send a welcome email: compare three approaches — (1) direct call in RegisterUser, (2) after_create callback on User, (3) EventBus.on(:user_registered). When does each get painful? Which would you choose for a 5-person team?" },
+      { question: "Implement a simple EventBus class from scratch. Write three subscribers for :order_placed — one sends OrderMailer.confirmation, one calls Product.find(payload[:product_id]).decrement!(:stock_count), one logs the event. Then write a PlaceOrder service that creates the order and emits the event." }
+    ]
+  },
+  // 7: August
+  {
+    month: 'August', name: 'Repository',
+    tagline: 'Encapsulates all data access for a model so services depend on an interface, not ActiveRecord directly',
+    why: "In most Rails apps, services call User.find, User.where, User.create! directly. This couples business logic to ActiveRecord. The Repository pattern puts all data access behind a class that services depend on — making services testable without a real database and making the storage layer swappable (though you rarely will). It's controversial in Rails but knowing it explains why it exists.",
+    explanation: "A Repository class wraps all ActiveRecord calls for one model. Services receive the repository through dependency injection (a keyword argument with a default). The main practical benefit in Rails: in tests, inject a fake repository that doesn't hit the database, making the service test fast and isolated. The argument against: ActiveRecord already IS a Repository — adding another layer is often unnecessary overhead in typical Rails apps.",
+    code:
+`class UserRepository
+  def find(id)         = User.find(id)
+  def find_by_email(e) = User.find_by(email: e.downcase.strip)
+  def active_paid      = User.where(status: :active, plan: :paid).order(:created_at)
+  def create(attrs)    = User.create(attrs)
+end
+
+# Service depends on the repository — not on User directly
+class InviteUserService
+  def initialize(email, repo: UserRepository.new)
+    @email = email
+    @repo  = repo
+  end
+
+  def call
+    return :already_exists if @repo.find_by_email(@email)
+    user = User.new(email: @email, role: :invited)
+    @repo.create(user.attributes) ? :success : :failed
+  end
+end
+
+# In tests — inject a fake, no database needed:
+class FakeUserRepository
+  def find_by_email(_e) = nil   # simulate "not found"
+  def create(_attrs)    = true
+end
+
+it 'sends an invite' do
+  service = InviteUserService.new('test@example.com', repo: FakeUserRepository.new)
+  expect(service.call).to eq(:success)
+end`,
+    senior_lens: "The Rails community is divided. The pragmatic view: ActiveRecord is already a repository, so wrapping it adds complexity for little gain. The counter: services that accept a repository are easier to test in isolation. The middle ground most teams land on: use Query Objects for complex queries, test with a real test database using transactional fixtures, and skip the Repository layer unless you have a specific need.",
+    weeks: [
+      { question: "Why does InviteUserService take repo: as a keyword argument with a default? What does this make possible that hardcoding UserRepository.new internally doesn't? Describe how a test would use this." },
+      { question: "The Repository pattern is controversial in Rails. ActiveRecord.find IS already a repository method. What's the argument FOR adding a Repository class on top of ActiveRecord? What's the argument AGAINST? Which side do you find more convincing?" },
+      { question: "A Query Object and a Repository both wrap database access. What's the difference between them? When would you use each? Could they coexist in the same codebase?" },
+      { question: "Write an OrderRepository with: find(id), pending_for_user(user), created_between(start_date, end_date), and mark_paid(order, stripe_charge_id). Then write ProcessOrderService that takes an order_id and repo: (with a default). It should find the order, verify it's pending, charge the card (assume StripeService.charge returns a charge_id), and call repo.mark_paid." }
+    ]
+  },
+  // 8: September
+  {
+    month: 'September', name: 'Value Object',
+    tagline: 'An immutable object representing a value — equal to any other object with the same contents',
+    why: "Storing money as a bare integer and a currency string separately means validation, formatting, and arithmetic scatter across the codebase. A Value Object bundles value and behavior together, is immutable (operations return new objects), and two instances with the same contents are equal. This makes the domain concept impossible to misuse.",
+    explanation: "A Value Object represents a domain concept defined by its value, not its identity. Two Money objects both representing '500 USD' are interchangeable and equal. Value Objects are immutable: you don't modify one, you create a new one. Common examples: Money, PhoneNumber, Address, Email, Duration. In Rails, composed_of lets you store a Value Object automatically across database columns.",
+    code:
+`class Money
+  include Comparable
+  attr_reader :cents, :currency
+
+  def initialize(cents, currency = 'USD')
+    @cents    = Integer(cents)
+    @currency = currency.upcase.freeze
+    freeze   # immutable after creation
+  end
+
+  def +(other)
+    raise ArgumentError, 'Currency mismatch' if currency != other.currency
+    Money.new(cents + other.cents, currency)
+  end
+
+  def *(multiplier)
+    Money.new((cents * multiplier).round, currency)
+  end
+
+  def <=>(other)
+    return nil if currency != other.currency
+    cents <=> other.cents
+  end
+
+  def ==(other)
+    other.is_a?(Money) && cents == other.cents && currency == other.currency
+  end
+
+  def to_s = format('%s %.2f', currency, cents / 100.0)
+  def zero?     = cents.zero?
+  def positive? = cents.positive?
+end
+
+price = Money.new(1999, 'USD')   # $19.99
+tax   = Money.new(160, 'USD')    # $1.60
+total = price + tax              # Money.new(2159) — new object, not mutation
+total.to_s                       # "USD 21.59"
+price == Money.new(1999, 'USD')  # true — same value, different objects`,
+    senior_lens: "Value Objects move validation to the point of creation. If Money.new raises on invalid input, you can never have an invalid Money anywhere in the system — it's impossible by construction. The Money gem is the standard Rails solution for monetary values; reinventing it is usually the wrong call. But understanding the pattern is how you know when to reach for it vs. a plain integer column.",
+    weeks: [
+      { question: "What's the difference between an entity and a value object? Two Money instances with the same cents and currency — are they the same object? Should they be equal? Why does freeze matter for correctness, and what does it prevent?" },
+      { question: "Your User model has phone_number stored as a string. Controllers format it for display ('+1 (555) 123-4567'), validate it with a regex, and strip non-digits before saving — in 4 different places. How does a PhoneNumber Value Object improve this? Write the class signature with the methods it would have." },
+      { question: "When is a plain integer column for cents fine, and when do you reach for the Money gem or a custom Money Value Object? What does the Money gem add over a hand-rolled class?" },
+      { question: "Write an EmailAddress Value Object. It should: validate format on initialization (raise ArgumentError if invalid), normalize to lowercase, expose domain and local_part as separate methods (user@example.com → 'example.com' and 'user'), implement == based on the normalized value, and implement to_s." }
+    ]
+  },
+  // 9: October
+  {
+    month: 'October', name: 'State Machine',
+    tagline: 'Manages an object\'s lifecycle by defining valid states and the transitions between them explicitly',
+    why: "Without a state machine, status columns become free-form strings that any code can set to any value at any time. An Order that jumps from :pending directly to :shipped — without going through :paid — is a data corruption bug that happens silently. A state machine makes invalid transitions impossible and keeps lifecycle logic in one place.",
+    explanation: "A state machine defines: a set of states (pending, paid, shipped, cancelled), transition events (pay!, ship!, cancel!), and guards (can only ship if paid). Rails' AASM gem is the standard. Calling order.pay! checks the guard, fires callbacks, changes the status column. Calling pay! on an invalid state raises AASM::InvalidTransition. State predicates are generated automatically: order.pending?, order.paid?, order.may_ship?.",
+    code:
+`class Order < ApplicationRecord
+  include AASM
+
+  aasm column: :status do
+    state :pending, initial: true
+    state :paid
+    state :shipped
+    state :cancelled
+
+    event :pay do
+      transitions from: :pending, to: :paid,
+        after: :send_confirmation_email
+    end
+
+    event :ship do
+      transitions from: :paid, to: :shipped,
+        guards: :inventory_reserved?,
+        after:  :notify_warehouse
+    end
+
+    event :cancel do
+      transitions from: [:pending, :paid], to: :cancelled,
+        after: :process_refund_if_paid
+    end
+  end
+
+  private
+
+  def send_confirmation_email = OrderMailer.confirmation(self).deliver_later
+  def notify_warehouse        = WarehouseApi.ship(self)
+  def inventory_reserved?     = line_items.all?(&:inventory_reserved?)
+  def process_refund_if_paid  = RefundJob.perform_later(id) if aasm.from_state == :paid
+end
+
+order.pay!      # pending → paid, sends email
+order.ship!     # paid → shipped (only if inventory_reserved? is true)
+order.ship!     # when pending — raises AASM::InvalidTransition
+
+order.pending?  # true/false
+order.may_ship? # checks if the transition is currently allowed`,
+    senior_lens: "The most common AASM mistake: putting too much logic in after_transition callbacks. Large after_transitions become hidden side effects — the same problem as model callbacks. Prefer calling a service from the transition callback rather than embedding business logic there. Also: protect against direct status writes (order.update!(status: 'shipped')) with a validation or database constraint.",
+    weeks: [
+      { question: "Without AASM, how would you prevent an Order from jumping from :pending directly to :shipped? Write the validation or check you'd add to the model. Then explain what AASM gives you that your manual approach doesn't." },
+      { question: "Design a state machine for a SupportTicket: opened by a customer, assigned to an agent, resolved, possibly reopened, finally closed. What are the states? What are the events (method names)? What guards would you add?" },
+      { question: "Many Rails apps use boolean columns instead of status: is_paid, is_shipped, is_cancelled. What problems does this cause over time that a state machine solves? Name two specific bugs that become impossible with a state machine." },
+      { question: "Write a Subscription model with AASM. States: trial (initial), active, past_due, cancelled. Events: activate (trial → active), mark_past_due (active → past_due), reactivate (past_due → active, guard: payment_on_file?), cancel (active or past_due → cancelled). Add a before_cancel callback that logs the cancellation reason." }
+    ]
+  },
+  // 10: November
+  {
+    month: 'November', name: 'Strategy',
+    tagline: 'Defines interchangeable algorithms behind a common interface so the context can switch between them',
+    why: "When you have if/case logic choosing between algorithms (pricing strategies, shipping calculators, export formats, notification channels), each branch grows independently and the surrounding method becomes hard to read and test. The Strategy pattern extracts each algorithm into its own class, giving each a single-purpose home.",
+    explanation: "The Strategy pattern defines a family of algorithms, each in its own class with the same interface (usually a call or apply method). The context receives a strategy object and calls it — it doesn't know which strategy it has. This decouples the algorithm from its user. Adding a new strategy means writing a new class and injecting it — no changes to the context.",
+    code:
+`class PercentageDiscount
+  def initialize(percent) = @percent = percent
+  def apply(price_cents)  = (price_cents * (1 - @percent / 100.0)).round
+end
+
+class FlatDiscount
+  def initialize(amount_cents) = @amount_cents = amount_cents
+  def apply(price_cents)       = [price_cents - @amount_cents, 0].max
+end
+
+class NoDiscount
+  def apply(price_cents) = price_cents   # Null Object — identity strategy
+end
+
+# Context — knows nothing about the strategy's internals
+class Cart
+  def initialize(strategy: NoDiscount.new)
+    @strategy = strategy
+    @items    = []
+  end
+
+  def total_cents
+    @strategy.apply(@items.sum(&:price_cents))
+  end
+end
+
+# Swap strategies without touching Cart
+Cart.new(strategy: PercentageDiscount.new(20)).total_cents
+Cart.new(strategy: FlatDiscount.new(500)).total_cents
+Cart.new.total_cents   # NoDiscount — no discount applied
+
+# From a database coupon type:
+STRATEGIES = {
+  'percentage' => ->(v) { PercentageDiscount.new(v) },
+  'flat'       => ->(v) { FlatDiscount.new(v) }
+}.freeze
+
+strategy = STRATEGIES.fetch(coupon.type, ->(_) { NoDiscount.new }).call(coupon.value)`,
+    senior_lens: "Notice NoDiscount uses the Null Object pattern — a strategy that does nothing, eliminating the nil check at the call site. Strategy + Null Object appear together constantly in well-designed Ruby. The test for whether Strategy is right: if you have a case/if block where each branch is an algorithm with real logic, it probably wants to be a strategy. If each branch is one line, a hash lookup is simpler.",
+    weeks: [
+      { question: "Cart doesn't know which discount strategy it has — it just calls @strategy.apply(raw). What does this enable that a case statement inside Cart.total_cents doesn't? What's the practical benefit when the business adds a fourth discount type?" },
+      { question: "You have a NotificationService with an if/elsif/else block that calls EmailNotifier, SmsNotifier, or PushNotifier based on user preferences. Refactor this to use the Strategy pattern. Write the three strategy classes and the refactored NotificationService." },
+      { question: "You could solve the same discount problem with inheritance: PercentageDiscountCart < Cart and FlatDiscountCart < Cart. Compared to Strategy, what's the problem with inheritance here? When would you choose inheritance over Strategy?" },
+      { question: "Write a ReportExporter with three strategies: CsvExporter, JsonExporter, and PdfExporter. Each takes an array of Order objects and implements an export method returning the formatted string. CsvExporter outputs CSV headers + rows. JsonExporter outputs JSON. PdfExporter returns '[PDF: N orders]'. Write ReportExporter that accepts a strategy and calls export." }
+    ]
+  },
+  // 11: December
+  {
+    month: 'December', name: 'Interactor',
+    tagline: 'Small single-responsibility classes that chain together with shared context and fail-fast behavior',
+    why: "Service objects are great for simple operations, but complex flows — checkout, onboarding, invoice generation — have many steps that each might fail. An Interactor chains steps together, passes state between them via a shared context object, and stops immediately if any step fails. The interactor gem formalizes this in Rails.",
+    explanation: "An Interactor is a single-responsibility class with a call method. It receives a context object (a simple key/value store) and adds data to it or marks it failed via context.fail!. An Organizer is an Interactor that chains others in order, stopping if any step fails. The context flows through all steps as shared mutable state. Interactors also support rollback hooks — if step 3 fails, earlier steps can undo their changes.",
+    code:
+`class ChargeCard
+  include Interactor
+
+  def call
+    charge = Stripe::Charge.create(
+      amount:   context.order.total_cents,
+      customer: context.user.stripe_customer_id
+    )
+    context.charge_id = charge.id
+  rescue Stripe::CardError => e
+    context.fail!(message: e.message, code: :card_error)
+  end
+
+  def rollback
+    Stripe::Refund.create(charge_id: context.charge_id) if context.charge_id
+  end
+end
+
+class CreateOrder
+  include Interactor
+
+  def call
+    order = Order.create!(
+      user: context.user, charge_id: context.charge_id, status: :paid
+    )
+    context.order = order
+  rescue ActiveRecord::RecordInvalid => e
+    context.fail!(message: 'Could not create order', errors: e.record.errors)
+  end
+end
+
+class SendConfirmationEmail
+  include Interactor
+  def call = OrderMailer.confirmation(context.order).deliver_later
+end
+
+# Organizer — chains them, stops if any fails, calls rollback in reverse
+class PlaceOrder
+  include Interactor::Organizer
+  organize ChargeCard, CreateOrder, SendConfirmationEmail
+end
+
+# Controller — single entry point
+result = PlaceOrder.call(user: current_user, order: @order)
+if result.success?
+  redirect_to result.order, notice: 'Order placed!'
+else
+  flash[:error] = result.message
+  render :checkout
+end`,
+    senior_lens: "Interactors without the gem are just Service Objects called in sequence — the gem's value is the context, organizer pattern, and rollback hooks. Rollback is powerful for money flows: ChargeCard.rollback issues the refund if CreateOrder fails. Without it, you'd handle recovery manually. The context object is mutable shared state — a code smell in general, but intentional here to pass data between steps.",
+    weeks: [
+      { question: "In PlaceOrder, what happens if ChargeCard calls context.fail!? Does CreateOrder run? Does SendConfirmationEmail run? What does the controller receive? Walk through the failure flow step by step." },
+      { question: "Design an Organizer for user onboarding: CreateUserAccount, CreateFreeTrialSubscription, SendWelcomeEmail, NotifySlack. If CreateFreeTrialSubscription fails, should the user account be rolled back? Should Slack still fire? What's your rollback strategy?" },
+      { question: "You could implement PlaceOrder as a single Service Object that calls Stripe, creates the order, and sends the email — no gem needed. When does the Interactor pattern become clearly better? What does the gem add over three method calls in sequence?" },
+      { question: "Write three interactors for a subscription upgrade flow: CalculateProration (computes proration_amount_cents), ChargeProration (charges via Stripe, fail! on error), UpgradeSubscription (updates the plan). Write the Organizer UpgradeSubscriptionFlow. You don't need the gem — write plain classes with call(context) methods where context is a simple OpenStruct." }
+    ]
+  }
+];
+
+// ─── Focused Challenges ───────────────────────────────────────────────────────
+const FOCUSED_CHALLENGES = [
+  {
+    type: 'code',
+    title: "Make a background job retry-safe",
+    key_concept: "Idempotency",
+    concept_def: "An idempotent operation produces the same result whether it runs once or ten times. Sidekiq retries jobs on failure — by design. The standard technique is a check at the very top of the job that returns early if the work is already done.",
+    prompt: "The job below sends a welcome email and creates a trial. Running it twice sends two emails and creates two trials. Rewrite it so running it 3 times produces the same result as running it once.",
+    starter:
+`class OnboardUserJob < ApplicationJob
+  queue_as :default
+  retry_on StandardError, attempts: 3
+
+  def perform(user_id)
+    user = User.find(user_id)
+    UserMailer.welcome(user).deliver_now
+    Trial.create!(
+      user:    user,
+      ends_at: 30.days.from_now,
+      plan:    :free
+    )
+  end
+end`,
+    hint: "What column on User or Trial lets you check 'has this already happened?' before doing it again?"
+  },
+  {
+    type: 'code',
+    title: "Fix the race condition with a database lock",
+    key_concept: "Pessimistic Locking — with_lock",
+    concept_def: "with_lock is a Rails method that combines SELECT FOR UPDATE (locking the row) with an ActiveRecord::Base.transaction. Other requests trying to touch that row will block until the lock is released. It's the standard way to prevent two concurrent requests from both reading stale data and acting on it.",
+    prompt: "Two concurrent requests can both pass the stock check and oversell inventory. Rewrite purchase! to be safe under concurrent load.",
+    starter:
+`class Product < ApplicationRecord
+  def purchase!(quantity:, user:)
+    raise InsufficientStock if stock_count < quantity
+
+    ActiveRecord::Base.transaction do
+      decrement!(:stock_count, quantity)
+      orders.create!(user: user, quantity: quantity, price: price)
+    end
+  end
+end`,
+    hint: "with_lock { } reloads the record with a lock before running the block. The stock check and decrement must both happen inside the lock."
+  },
+  {
+    type: 'code',
+    title: "Write a composable Query Object",
+    key_concept: "Query Object Pattern",
+    concept_def: "A Query Object is a plain Ruby class that encapsulates a database query. It accepts an ActiveRecord relation as its input (defaulting to Model.all) and returns a filtered relation. This makes complex queries reusable, testable, and composable — callers can pre-filter before passing the relation in.",
+    prompt: "Implement PendingInvoicesQuery. Return invoices that are unpaid, at least 7 days past their due_date, and belong to users on the :paid plan. Accept an optional relation so callers can pre-filter by region or other criteria.",
+    starter:
+`class PendingInvoicesQuery
+  def initialize(relation = Invoice.all)
+    @relation = relation
+  end
+
+  def call
+    # Return invoices where:
+    # - status = 'unpaid'
+    # - due_date was more than 7 days ago
+    # - associated user has plan = 'paid'
+    #
+    # Invoice columns: status (string), due_date (date)
+    # Invoice belongs_to :user
+    # User columns: plan (string)
+  end
+end
+
+# Should work both ways:
+# PendingInvoicesQuery.new.call
+# PendingInvoicesQuery.new(Invoice.where(region: 'US')).call`,
+    hint: "Use joins(:user) to filter on the user's plan in SQL — this keeps it as one query rather than loading all users into Ruby first."
+  },
+  {
+    type: 'architecture',
+    title: "Soft delete: choose your approach",
+    key_concept: "Soft Delete",
+    concept_def: "Soft delete means marking a record as deleted without removing it from the database. It stays in the table and can be recovered, but is hidden from normal queries. The three main approaches each have meaningfully different operational tradeoffs over a long horizon.",
+    scenario: "Option A: Add deleted_at (timestamp) to every model. Use a default scope to filter deleted records out of all queries automatically. Option B: Add an active boolean column and filter manually in each query. Option C: Move deleted records to separate archive tables (users_archive, orders_archive) via a background job.",
+    question: "For each option: what does 'deleting' a record look like in code? What does querying active records look like? Name one thing that gets complicated or breaks over a 2-year horizon. Which would you implement for a team of 6 on an app with 20+ models?"
+  },
+  {
+    type: 'code',
+    title: "SQL aggregation in one query",
+    key_concept: "SQL Aggregate Functions with .pluck",
+    concept_def: "SQL aggregate functions (SUM, COUNT, AVG) compute results across multiple rows and return a single row. Calling .sum, .count, and .average separately in Rails fires three separate queries. Passing a raw SQL string with multiple aggregates to .pluck fires one query and returns an array of the three values.",
+    prompt: "Rewrite the call method below to hit the database exactly once. Use .pluck with a raw SQL aggregate string to return all three values in one query.",
+    starter:
+`class ReportGenerator
+  def initialize(start_date, end_date)
+    @start_date = start_date
+    @end_date   = end_date
+  end
+
+  def call
+    orders = Order.where(created_at: @start_date..@end_date)
+
+    # Currently fires 3 queries — rewrite to fire 1
+    {
+      total_revenue: orders.sum(:total_cents) / 100.0,
+      order_count:   orders.count,
+      avg_order:     orders.average(:total_cents).to_f / 100.0
+    }
+  end
+end`,
+    hint: "orders.pluck('SUM(total_cents), COUNT(*), AVG(total_cents)').first returns [sum, count, avg] in one query. Assign those to local variables then build the hash."
+  },
+  {
+    type: 'architecture',
+    title: "Sync vs async: designing the order flow",
+    key_concept: "Background Job Processing",
+    concept_def: "A background job runs outside the HTTP request/response cycle in a separate Sidekiq worker process. The tradeoff: the user gets a faster response and failures in background work don't break the main request — but you lose the ability to show immediate results from that work, and failures are harder to surface.",
+    scenario: "When a user places an order you need to: (1) charge their card, (2) send a confirmation email, (3) update inventory, (4) notify your warehouse via webhook. Option A: do all four synchronously before responding. Option B: charge synchronously, enqueue the other three as separate Sidekiq jobs.",
+    question: "What is the user experience difference? What happens in Option A if the email service is down mid-request? What happens in Option B if the inventory job fails after the charge succeeds? Which would you ship for a team with no dedicated on-call rotation, and what would you monitor?"
+  },
+  {
+    type: 'code',
+    title: "Scope a controller to the current user",
+    key_concept: "Insecure Direct Object Reference (IDOR)",
+    concept_def: "IDOR happens when you load a resource by its ID from the URL without verifying the current user owns it. The fix is always to scope the find through the current user's association — current_user.invoices.find(id) — so the database query itself enforces ownership.",
+    prompt: "The controller below lets any logged-in user view, update, or destroy any invoice by changing the ID. Fix all three actions and DRY up the repeated find with a before_action.",
+    starter:
+`class InvoicesController < ApplicationController
+  before_action :authenticate_user!
+
+  def show
+    @invoice = Invoice.find(params[:id])
+  end
+
+  def update
+    @invoice = Invoice.find(params[:id])
+    @invoice.update!(invoice_params)
+    redirect_to @invoice
+  end
+
+  def destroy
+    @invoice = Invoice.find(params[:id])
+    @invoice.destroy
+    redirect_to invoices_path
+  end
+
+  private
+
+  def invoice_params
+    params.require(:invoice).permit(:status, :due_date)
+  end
+end`,
+    hint: "Set @invoice in a before_action scoped through current_user.invoices. Rails raises ActiveRecord::RecordNotFound (rendered as 404) automatically when the record isn't found."
+  },
+  {
+    type: 'architecture',
+    title: "STI vs polymorphic associations",
+    key_concept: "Single Table Inheritance (STI)",
+    concept_def: "STI is when multiple model classes share one database table. A type column stores the class name; Rails routes queries to the right class automatically. It's simple to query but the table accumulates nullable columns as types diverge. Polymorphic associations are different — a belongs_to that can point to any model type using a foreign key plus a type column.",
+    scenario: "You need to model three notification types: EmailNotification (needs: subject, recipient_email), SMSNotification (needs: phone_number), PushNotification (needs: device_token, badge_count). All share: user_id, body, sent_at, status.",
+    question: "With STI: what does the notifications table look like, how do you query all unsent notifications, what happens when you add a fourth type? With separate tables + polymorphic: how does the schema look, how does the same query work? Which would you choose for an app likely to add 2–3 more notification types over the next year?"
+  }
+];
+
+// ─── Selection ────────────────────────────────────────────────────────────────
+const today      = new Date().toISOString().split('T')[0];
+const OFFSET_KEY = 'cgym-offset-' + today;
+const ANSWERS_KEY= 'cgym-answers-' + today;
+
+function dayIndex() { return Math.floor(new Date(today).getTime() / 86400000); }
+function getOffset() { return parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10); }
+function pick(arr, shift) {
+  const i = ((dayIndex() + getOffset() + (shift || 0)) % arr.length + arr.length) % arr.length;
+  return arr[i];
+}
+function getMonthPattern() {
+  const month = new Date().getMonth();       // 0-11
+  const week  = Math.min(Math.floor((new Date().getDate() - 1) / 7), 3); // 0-3
+  return { pattern: MONTHLY_PATTERNS[month], week };
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+let _ex = {};
+
+function init() {
+  document.getElementById('gym-date').textContent =
+    new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  render();
+}
+
+const WEEK_TITLES = [
+  'Week 1 · Foundation — understand the pattern',
+  'Week 2 · Application — when would you reach for this?',
+  'Week 3 · Comparison — when not to',
+  'Week 4 · Build it — implementation'
+];
+
+function render() {
+  const review    = pick(CODE_REVIEW, 0);
+  const concept   = pick(SENIOR_CONCEPTS, 3);
+  const challenge = pick(FOCUSED_CHALLENGES, 7);
+  const { pattern: mp, week: pw } = getMonthPattern();
+  _ex = { review, concept, mp, pw, challenge };
+
+  document.getElementById('content').innerHTML = `
+
+    <!-- 1. Code Review -->
+    <div class="section">
+      <div class="section-header">
+        <span class="tag tag-review">Code Review</span>
+        <span class="section-title">Read with senior eyes</span>
+      </div>
+      <p class="section-eyebrow">Spot what a senior engineer notices that a mid-level might miss</p>
+      <div class="primer-box">
+        <div class="primer-label">🎯 Technique focus: ${esc(review.focus)}</div>
+        ${esc(review.primer)}
+      </div>
+      <pre class="code-block">${esc(review.snippet)}</pre>
+      <div class="question">${esc(review.question)}</div>
+      <div class="failure-prompt"><strong>🔥 Before writing:</strong> what's the failure case? What breaks silently vs. what raises loudly?</div>
+      <textarea id="a1" class="answer-box"
+        placeholder="Your analysis — what's wrong, why it matters in production, how you'd fix it…"
+        oninput="save();updateProgress()"></textarea>
+    </div>
+
+    <!-- 2. Senior Concept -->
+    <div class="section">
+      <div class="section-header">
+        <span class="tag tag-concept">Senior Concept</span>
+        <span class="section-title">${esc(concept.name)}</span>
+      </div>
+      <p class="section-eyebrow">Read the concept fully, then answer in your own words below</p>
+      <div class="why-box"><strong>Why this matters:</strong> ${esc(concept.why)}</div>
+      <p class="explain-text">${esc(concept.explanation)}</p>
+      <pre class="code-block">${esc(concept.example)}</pre>
+      <div class="senior-lens"><strong>🔭 Senior lens:</strong> ${esc(concept.senior_lens)}</div>
+      <div class="question">${esc(concept.question)}</div>
+      <div class="failure-prompt"><strong>🔥 Before writing:</strong> what's the edge case or failure mode? When does this concept matter most in production?</div>
+      <textarea id="a2" class="answer-box"
+        placeholder="Answer in your own words — connect it to code you've written or seen…"
+        oninput="save();updateProgress()"></textarea>
+    </div>
+
+    <!-- 3. Pattern of the Month -->
+    <div class="section">
+      <div class="section-header">
+        <span class="tag tag-pattern">Pattern of the Month</span>
+        <span class="section-title">${esc(mp.name)}</span>
+      </div>
+      <p class="section-eyebrow">${esc(mp.month)} · ${esc(mp.tagline)}</p>
+      <div class="week-badge">${esc(WEEK_TITLES[pw])}</div>
+      <div class="why-box"><strong>Why this pattern matters:</strong> ${esc(mp.why)}</div>
+      <p class="explain-text">${esc(mp.explanation)}</p>
+      <pre class="code-block">${esc(mp.code)}</pre>
+      <div class="senior-lens"><strong>🔭 Senior lens:</strong> ${esc(mp.senior_lens)}</div>
+      <div class="question">${esc(mp.weeks[pw].question)}</div>
+      <details class="quick-ref">
+        <summary class="quick-ref-toggle"><span class="quick-ref-arrow">▶</span> 📖 Quick reference — ${esc(mp.name)}</summary>
+        <div class="quick-ref-body">
+          <p><strong>${esc(mp.tagline)}</strong></p>
+          <p>${esc(mp.explanation)}</p>
+          <p>🔭 ${esc(mp.senior_lens)}</p>
+        </div>
+      </details>
+      <div class="failure-prompt"><strong>🔥 Before writing:</strong> when would this pattern be the wrong choice? What does it fail to handle?</div>
+      <textarea id="a3" class="answer-box"
+        placeholder="Your answer — use the explanation above, then make it your own…"
+        oninput="save();updateProgress()"></textarea>
+    </div>
+
+    <!-- 4. Focused Challenge -->
+    <div class="section">
+      <div class="section-header">
+        <span class="tag tag-challenge">${challenge.type === 'code' ? 'Coding Challenge' : 'Architecture Call'}</span>
+        <span class="section-title">${esc(challenge.title)}</span>
+      </div>
+      <p class="section-eyebrow">${challenge.type === 'code' ? 'Write working Ruby/Rails code' : 'Make a decision and defend it'}</p>
+      <div class="primer-box">
+        <div class="primer-label">📖 Key concept: ${esc(challenge.key_concept)}</div>
+        ${esc(challenge.concept_def)}
+      </div>
+      ${challenge.type === 'code' ? `
+        <p class="explain-text">${esc(challenge.prompt)}</p>
+        <pre class="code-block">${esc(challenge.starter)}</pre>
+        <div class="question">💡 ${esc(challenge.hint)}</div>
+        ${codeEditor('a4', '# Your solution here…')}
+      ` : `
+        <div class="scenario-box">${esc(challenge.scenario)}</div>
+        <div class="question">${esc(challenge.question)}</div>
+        <div class="failure-prompt"><strong>🔥 Before writing:</strong> steelman the option you're NOT choosing — what's the strongest argument for it?</div>
+        <textarea id="a4" class="answer-box"
+          placeholder="Walk through pros, cons, your pick, and what would change your answer…"
+          oninput="save();updateProgress()"></textarea>
+      `}
+    </div>
+  `;
+
+  if (challenge.type === 'code') {
+    initEditor('a4');
+  }
+
+  restoreAnswers();
+  updateProgress();
+}
+
+// ─── Code Editor ─────────────────────────────────────────────────────────────
+function codeEditor(id, placeholder) {
+  return `
+    <div class="editor-wrap" id="ew-${id}">
+      <div class="editor-header">
+        <span class="editor-lang">ruby</span>
+        <span class="editor-count" id="ec-${id}">1 line</span>
+      </div>
+      <div class="editor-body">
+        <div class="editor-gutter" id="eg-${id}">1</div>
+        <textarea
+          id="${id}"
+          class="editor-ta"
+          placeholder="${placeholder}"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          onkeydown="editorKey(event,'${id}')"
+          onpaste="editorPaste(event,'${id}')"
+          oninput="editorInput('${id}');save();updateProgress()"
+          onscroll="syncGutter('${id}')"></textarea>
+      </div>
+    </div>`;
+}
+
+function initEditor(id) {
+  editorInput(id);
+  const ta = document.getElementById(id);
+  if (ta) ta.addEventListener('scroll', () => syncGutter(id));
+}
+
+function editorKey(e, id) {
+  const ta = e.target;
+  const s  = ta.selectionStart;
+  const en = ta.selectionEnd;
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (e.shiftKey) {
+      const lineStart = ta.value.lastIndexOf('\n', s - 1) + 1;
+      const removed   = ta.value.slice(lineStart, s).match(/^ {1,2}/)?.[0] || '';
+      if (removed.length) {
+        ta.value = ta.value.slice(0, lineStart) + ta.value.slice(lineStart + removed.length);
+        ta.selectionStart = ta.selectionEnd = s - removed.length;
+      }
+    } else {
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+    }
+    editorInput(id);
+  }
+
+  if (e.key === 'Enter') {
+    const lineStart = ta.value.lastIndexOf('\n', s - 1) + 1;
+    const indent    = ta.value.slice(lineStart, s).match(/^(\s*)/)[1];
+    e.preventDefault();
+    ta.value = ta.value.slice(0, s) + '\n' + indent + ta.value.slice(en);
+    ta.selectionStart = ta.selectionEnd = s + 1 + indent.length;
+    editorInput(id);
+  }
+}
+
+function editorPaste(e, id) {
+  e.preventDefault();
+  const raw        = (e.clipboardData || window.clipboardData).getData('text');
+  const normalized = raw.replace(/\t/g, '  ').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const ta         = e.target;
+  const s          = ta.selectionStart;
+  const en         = ta.selectionEnd;
+  ta.value         = ta.value.slice(0, s) + normalized + ta.value.slice(en);
+  ta.selectionStart = ta.selectionEnd = s + normalized.length;
+  editorInput(id);
+  save();
+  updateProgress();
+}
+
+function editorInput(id) {
+  const ta      = document.getElementById(id);
+  const gutter  = document.getElementById('eg-' + id);
+  const counter = document.getElementById('ec-' + id);
+  if (!ta || !gutter) return;
+  const count = (ta.value.match(/\n/g) || []).length + 1;
+  gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+  if (counter) counter.textContent = count + (count === 1 ? ' line' : ' lines');
+  syncGutter(id);
+}
+
+function syncGutter(id) {
+  const ta     = document.getElementById(id);
+  const gutter = document.getElementById('eg-' + id);
+  if (ta && gutter) gutter.scrollTop = ta.scrollTop;
+}
+
+// ─── Progress ─────────────────────────────────────────────────────────────────
+function updateProgress() {
+  const filled = ['a1','a2','a3','a4'].filter(id => val(id).length > 15).length;
+  document.getElementById('progress-fill').style.width = (filled / 4 * 100) + '%';
+  document.getElementById('progress-label').textContent =
+    filled === 4 ? '✓ All answered — ready to copy!' : `${filled} of 4 answered`;
+}
+
+// ─── Persistence ─────────────────────────────────────────────────────────────
+function save() {
+  try {
+    localStorage.setItem(ANSWERS_KEY, JSON.stringify({
+      a1: val('a1'), a2: val('a2'), a3: val('a3'), a4: val('a4')
+    }));
+  } catch(e) {}
+}
+
+function restoreAnswers() {
+  try {
+    const saved = localStorage.getItem(ANSWERS_KEY);
+    if (!saved) return;
+    const a = JSON.parse(saved);
+    set('a1', a.a1); set('a2', a.a2); set('a3', a.a3); set('a4', a.a4);
+    if (_ex.challenge?.type === 'code') editorInput('a4');
+  } catch(e) {}
+}
+
+// ─── Copy for review ─────────────────────────────────────────────────────────
+function copyAnswers() {
+  const ex = _ex;
+  const a1 = val('a1'), a2 = val('a2'), a3 = val('a3'), a4 = val('a4');
+
+  if (!a1 && !a2 && !a3 && !a4) {
+    alert('Write at least one answer before copying.');
+    return;
+  }
+
+  const date = new Date().toLocaleDateString('en-US',
+    { weekday: 'long', month: 'long', day: 'numeric' });
+
+  const challengeBlock = ex.challenge.type === 'code'
+    ? `**Prompt:** ${ex.challenge.prompt}\n\n**Starter code:**\n\`\`\`ruby\n${ex.challenge.starter}\n\`\`\`\n\n**My solution:**\n\`\`\`ruby\n${a4 || '(skipped)'}\n\`\`\``
+    : `**Scenario:** ${ex.challenge.scenario}\n\n**Question:** ${ex.challenge.question}\n\n**My answer:** ${a4 || '(skipped)'}`;
+
+  const text =
+`Please review my Code Gym answers for ${date}. For each section: (1) rate my level — beginner / developing / solid / strong, (2) what I got right, (3) what I missed or got wrong, (4) what questions I should have asked myself to think through it better, (5) one specific thing to study next. For the coding challenge, show a corrected/improved version if my code has issues. Be direct and specific.
+
+---
+
+## 1. Code Review — ${ex.review.focus}
+
+\`\`\`ruby
+${ex.review.snippet}
+\`\`\`
+**Question:** ${ex.review.question}
+**My answer:** ${a1 || '(skipped)'}
+
+---
+
+## 2. Senior Concept: ${ex.concept.name}
+
+**Concept (for reference):** ${ex.concept.explanation}
+
+**Question:** ${ex.concept.question}
+**My answer:** ${a2 || '(skipped)'}
+
+---
+
+## 3. Pattern of the Month — ${ex.mp.name} (${WEEK_TITLES[ex.pw]})
+
+**Pattern explanation (for reference):** ${ex.mp.explanation}
+
+**This week's question:** ${ex.mp.weeks[ex.pw].question}
+**My answer:** ${a3 || '(skipped)'}
+
+---
+
+## 4. ${ex.challenge.type === 'code' ? 'Coding Challenge' : 'Architecture Decision'}: ${ex.challenge.title}
+
+**Key concept:** ${ex.challenge.key_concept} — ${ex.challenge.concept_def}
+
+${challengeBlock}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied — paste into chat!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Answers'; btn.classList.remove('copied'); }, 3000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:10px;left:10px;width:80vw;height:80vh;z-index:9999;font-size:12px;padding:12px;border:2px solid #6366f1;border-radius:8px;background:#fff;';
+    document.body.appendChild(ta);
+    ta.select();
+    alert('Select all text in the box and copy manually (Cmd+A, Cmd+C), then paste into chat.');
+  });
+}
+
+// ─── Next set ─────────────────────────────────────────────────────────────────
+function nextSet() {
+  localStorage.setItem(OFFSET_KEY, String(getOffset() + 1));
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+function val(id)    { return (document.getElementById(id)?.value || '').trim(); }
+function set(id, v) { const el = document.getElementById(id); if (el && v) el.value = v; }
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+init();
+</script>
+</body>
+</html>

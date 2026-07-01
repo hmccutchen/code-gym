@@ -221,7 +221,7 @@
   <div class="progress-bar">
     <div class="progress-fill" id="progress-fill" style="width:0%"></div>
   </div>
-  <div class="progress-label" id="progress-label">0 of 4 answered</div>
+  <div class="progress-label" id="progress-label">0 of 3 answered</div>
 </div>
 
 <div id="content"></div>
@@ -1460,10 +1460,9 @@ const WEEK_TITLES = [
 
 function render() {
   const review    = pick(CODE_REVIEW, 0);
-  const concept   = pick(SENIOR_CONCEPTS, 3);
   const challenge = pick(FOCUSED_CHALLENGES, 7);
   const { pattern: mp, week: pw } = getMonthPattern();
-  _ex = { review, concept, mp, pw, challenge };
+  _ex = { review, mp, pw, challenge };
 
   document.getElementById('content').innerHTML = `
 
@@ -1486,25 +1485,7 @@ function render() {
         oninput="save();updateProgress()"></textarea>
     </div>
 
-    <!-- 2. Senior Concept -->
-    <div class="section">
-      <div class="section-header">
-        <span class="tag tag-concept">Senior Concept</span>
-        <span class="section-title">${esc(concept.name)}</span>
-      </div>
-      <p class="section-eyebrow">Read the concept fully, then answer in your own words below</p>
-      <div class="why-box"><strong>Why this matters:</strong> ${esc(concept.why)}</div>
-      <p class="explain-text">${esc(concept.explanation)}</p>
-      <pre class="code-block">${esc(concept.example)}</pre>
-      <div class="senior-lens"><strong>🔭 Senior lens:</strong> ${esc(concept.senior_lens)}</div>
-      <div class="question">${esc(concept.question)}</div>
-      <div class="failure-prompt"><strong>🔥 Before writing:</strong> what's the edge case or failure mode? When does this concept matter most in production?</div>
-      <textarea id="a2" class="answer-box"
-        placeholder="Answer in your own words — connect it to code you've written or seen…"
-        oninput="save();updateProgress()"></textarea>
-    </div>
-
-    <!-- 3. Pattern of the Month -->
+    <!-- 2. Pattern of the Month -->
     <div class="section">
       <div class="section-header">
         <span class="tag tag-pattern">Pattern of the Month</span>
@@ -1512,26 +1493,27 @@ function render() {
       </div>
       <p class="section-eyebrow">${esc(mp.month)} · ${esc(mp.tagline)}</p>
       <div class="week-badge">${esc(WEEK_TITLES[pw])}</div>
-      <div class="why-box"><strong>Why this pattern matters:</strong> ${esc(mp.why)}</div>
-      <p class="explain-text">${esc(mp.explanation)}</p>
-      <pre class="code-block">${esc(mp.code)}</pre>
-      <div class="senior-lens"><strong>🔭 Senior lens:</strong> ${esc(mp.senior_lens)}</div>
+      <div class="why-box"><strong>Why this pattern exists:</strong> ${esc(mp.why)}</div>
       <div class="question">${esc(mp.weeks[pw].question)}</div>
       <details class="quick-ref">
-        <summary class="quick-ref-toggle"><span class="quick-ref-arrow">▶</span> 📖 Quick reference — ${esc(mp.name)}</summary>
+        <summary class="quick-ref-toggle"><span class="quick-ref-arrow">▶</span> 📖 Reference — ${esc(mp.name)}: how it works</summary>
         <div class="quick-ref-body">
           <p><strong>${esc(mp.tagline)}</strong></p>
           <p>${esc(mp.explanation)}</p>
+          <pre style="background:#1e1e2e;color:#cdd6f4;border-radius:6px;padding:12px 14px;font-family:Menlo,Monaco,'Courier New',monospace;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre;margin:10px 0 10px;">${esc(mp.code)}</pre>
           <p>🔭 ${esc(mp.senior_lens)}</p>
         </div>
       </details>
       <div class="failure-prompt"><strong>🔥 Before writing:</strong> when would this pattern be the wrong choice? What does it fail to handle?</div>
-      <textarea id="a3" class="answer-box"
-        placeholder="Your answer — use the explanation above, then make it your own…"
-        oninput="save();updateProgress()"></textarea>
+      ${pw === 3
+        ? codeEditor('a2', '# Write your implementation here…')
+        : `<textarea id="a2" class="answer-box"
+            placeholder="Your answer — expand the reference above if you need a reminder…"
+            oninput="save();updateProgress()"></textarea>`
+      }
     </div>
 
-    <!-- 4. Focused Challenge -->
+    <!-- 3. Focused Challenge -->
     <div class="section">
       <div class="section-header">
         <span class="tag tag-challenge">${challenge.type === 'code' ? 'Coding Challenge' : 'Architecture Call'}</span>
@@ -1546,12 +1528,12 @@ function render() {
         <p class="explain-text">${esc(challenge.prompt)}</p>
         <pre class="code-block">${esc(challenge.starter)}</pre>
         <div class="question">💡 ${esc(challenge.hint)}</div>
-        ${codeEditor('a4', '# Your solution here…')}
+        ${codeEditor('a3', '# Your solution here…')}
       ` : `
         <div class="scenario-box">${esc(challenge.scenario)}</div>
         <div class="question">${esc(challenge.question)}</div>
         <div class="failure-prompt"><strong>🔥 Before writing:</strong> steelman the option you're NOT choosing — what's the strongest argument for it?</div>
-        <textarea id="a4" class="answer-box"
+        <textarea id="a3" class="answer-box"
           placeholder="Walk through pros, cons, your pick, and what would change your answer…"
           oninput="save();updateProgress()"></textarea>
       `}
@@ -1559,7 +1541,10 @@ function render() {
   `;
 
   if (challenge.type === 'code') {
-    initEditor('a4');
+    initEditor('a3');
+  }
+  if (pw === 3) {
+    initEditor('a2');
   }
 
   restoreAnswers();
@@ -1661,17 +1646,17 @@ function syncGutter(id) {
 
 // ─── Progress ─────────────────────────────────────────────────────────────────
 function updateProgress() {
-  const filled = ['a1','a2','a3','a4'].filter(id => val(id).length > 15).length;
-  document.getElementById('progress-fill').style.width = (filled / 4 * 100) + '%';
+  const filled = ['a1','a2','a3'].filter(id => val(id).length > 15).length;
+  document.getElementById('progress-fill').style.width = (filled / 3 * 100) + '%';
   document.getElementById('progress-label').textContent =
-    filled === 4 ? '✓ All answered — ready to copy!' : `${filled} of 4 answered`;
+    filled === 3 ? '✓ All answered — ready to copy!' : `${filled} of 3 answered`;
 }
 
 // ─── Persistence ─────────────────────────────────────────────────────────────
 function save() {
   try {
     localStorage.setItem(ANSWERS_KEY, JSON.stringify({
-      a1: val('a1'), a2: val('a2'), a3: val('a3'), a4: val('a4')
+      a1: val('a1'), a2: val('a2'), a3: val('a3')
     }));
   } catch(e) {}
 }
@@ -1681,17 +1666,18 @@ function restoreAnswers() {
     const saved = localStorage.getItem(ANSWERS_KEY);
     if (!saved) return;
     const a = JSON.parse(saved);
-    set('a1', a.a1); set('a2', a.a2); set('a3', a.a3); set('a4', a.a4);
-    if (_ex.challenge?.type === 'code') editorInput('a4');
+    set('a1', a.a1); set('a2', a.a2); set('a3', a.a3);
+    if (_ex.challenge?.type === 'code') editorInput('a3');
+    if (_ex.pw === 3) editorInput('a2');
   } catch(e) {}
 }
 
 // ─── Copy for review ─────────────────────────────────────────────────────────
 function copyAnswers() {
   const ex = _ex;
-  const a1 = val('a1'), a2 = val('a2'), a3 = val('a3'), a4 = val('a4');
+  const a1 = val('a1'), a2 = val('a2'), a3 = val('a3');
 
-  if (!a1 && !a2 && !a3 && !a4) {
+  if (!a1 && !a2 && !a3) {
     alert('Write at least one answer before copying.');
     return;
   }
@@ -1699,9 +1685,13 @@ function copyAnswers() {
   const date = new Date().toLocaleDateString('en-US',
     { weekday: 'long', month: 'long', day: 'numeric' });
 
+  const patternAnswer = ex.pw === 3
+    ? `\`\`\`ruby\n${a2 || '(skipped)'}\n\`\`\``
+    : (a2 || '(skipped)');
+
   const challengeBlock = ex.challenge.type === 'code'
-    ? `**Prompt:** ${ex.challenge.prompt}\n\n**Starter code:**\n\`\`\`ruby\n${ex.challenge.starter}\n\`\`\`\n\n**My solution:**\n\`\`\`ruby\n${a4 || '(skipped)'}\n\`\`\``
-    : `**Scenario:** ${ex.challenge.scenario}\n\n**Question:** ${ex.challenge.question}\n\n**My answer:** ${a4 || '(skipped)'}`;
+    ? `**Prompt:** ${ex.challenge.prompt}\n\n**Starter code:**\n\`\`\`ruby\n${ex.challenge.starter}\n\`\`\`\n\n**My solution:**\n\`\`\`ruby\n${a3 || '(skipped)'}\n\`\`\``
+    : `**Scenario:** ${ex.challenge.scenario}\n\n**Question:** ${ex.challenge.question}\n\n**My answer:** ${a3 || '(skipped)'}`;
 
   const text =
 `Please review my Code Gym answers for ${date}. For each section: (1) rate my level — beginner / developing / solid / strong, (2) what I got right, (3) what I missed or got wrong, (4) what questions I should have asked myself to think through it better, (5) one specific thing to study next. For the coding challenge, show a corrected/improved version if my code has issues. Be direct and specific.
@@ -1718,25 +1708,16 @@ ${ex.review.snippet}
 
 ---
 
-## 2. Senior Concept: ${ex.concept.name}
-
-**Concept (for reference):** ${ex.concept.explanation}
-
-**Question:** ${ex.concept.question}
-**My answer:** ${a2 || '(skipped)'}
-
----
-
-## 3. Pattern of the Month — ${ex.mp.name} (${WEEK_TITLES[ex.pw]})
+## 2. Pattern of the Month — ${ex.mp.name} (${WEEK_TITLES[ex.pw]})
 
 **Pattern explanation (for reference):** ${ex.mp.explanation}
 
 **This week's question:** ${ex.mp.weeks[ex.pw].question}
-**My answer:** ${a3 || '(skipped)'}
+**My answer:** ${patternAnswer}
 
 ---
 
-## 4. ${ex.challenge.type === 'code' ? 'Coding Challenge' : 'Architecture Decision'}: ${ex.challenge.title}
+## 3. ${ex.challenge.type === 'code' ? 'Coding Challenge' : 'Architecture Decision'}: ${ex.challenge.title}
 
 **Key concept:** ${ex.challenge.key_concept} — ${ex.challenge.concept_def}
 
